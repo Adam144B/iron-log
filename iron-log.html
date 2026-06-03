@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Iron Log">
+<title>Iron Log</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0b0f2a;
+  --bg2:#111844;
+  --surface:#1a2156;
+  --surface2:#222d6a;
+  --border:#2d3d7a;
+  --primary:#111844;
+  --sec1:#4B5694;
+  --sec2:#7288AE;
+  --sec3:#EAE0CF;
+  --text:#EAE0CF;
+  --muted:#7288AE;
+  --accent:#EAE0CF;
+  --accent-bright:#a8c4e0;
+  --danger:#e05a6a;
+}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh}
+.app{max-width:430px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative}
+
+/* Header */
+.header{
+  padding:52px 20px 16px;
+  background:linear-gradient(180deg,var(--primary) 0%,var(--bg) 100%);
+  position:sticky;top:0;z-index:100;
+  border-bottom:1px solid var(--border);
+}
+.header-top{display:flex;justify-content:space-between;align-items:flex-end}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:3px;color:var(--sec3);line-height:1}
+.logo-sub{font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-top:2px}
+.date-txt{font-size:11px;color:var(--muted);font-weight:300;text-align:right}
+
+/* Nav */
+.nav{display:flex;gap:3px;margin-top:14px}
+.nav-btn{flex:1;padding:9px 0;background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:10px;font-weight:500;cursor:pointer;transition:all 0.2s;letter-spacing:0.3px}
+.nav-btn.active{background:var(--sec1);border-color:var(--sec1);color:var(--sec3);font-weight:700}
+
+/* Content */
+.content{padding:16px 16px 100px;overflow-y:auto;max-height:calc(100vh - 135px)}
+.sec{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;color:var(--muted);margin-bottom:12px;margin-top:4px}
+.fl{font-size:10px;color:var(--muted);font-weight:700;letter-spacing:0.8px;text-transform:uppercase;display:block;margin-bottom:6px}
+
+/* Cards */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:10px;cursor:pointer;transition:all 0.2s;position:relative;overflow:hidden}
+.card:active{transform:scale(0.98)}
+.card.sel{border-color:var(--sec3);background:var(--surface2)}
+.card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--sec3);opacity:0;transition:opacity 0.2s}
+.card.sel::before{opacity:1}
+.card-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card-name{font-weight:600;font-size:14px;color:var(--text)}
+.card-cat{font-size:11px;color:var(--muted);background:var(--surface2);padding:2px 8px;border-radius:20px;white-space:nowrap}
+.card-sub{margin-top:5px;font-size:12px;color:var(--muted)}
+.card-sub .hl{color:var(--sec3);font-weight:600}
+
+/* Log form */
+.log-form{background:var(--surface);border:1px solid var(--sec2);border-radius:14px;padding:16px;margin-bottom:14px;animation:sd 0.2s ease}
+@keyframes sd{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+.form-ttl{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1px;color:var(--sec3);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.form-ttl::before{content:'';display:block;width:4px;height:20px;background:var(--sec2);border-radius:2px}
+
+/* Series controls */
+.series-controls{display:flex;gap:6px;margin-bottom:14px}
+.sc-btn{flex:1;padding:10px;background:var(--surface2);border:1px solid var(--border);color:var(--muted);border-radius:9px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.15s}
+.sc-btn:active{background:var(--sec1);color:var(--sec3);border-color:var(--sec1)}
+.sc-count{flex:1;background:var(--primary);border:1px solid var(--sec1);border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--sec3)}
+.series-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.serie-num{font-family:'Bebas Neue',sans-serif;font-size:16px;color:var(--sec2);width:22px;text-align:center;flex-shrink:0}
+
+/* Inputs */
+.fi{background:var(--primary);border:1px solid var(--border);border-radius:9px;padding:12px 8px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;text-align:center;width:100%;outline:none;transition:border-color 0.2s;-webkit-appearance:none}
+.fi:focus{border-color:var(--sec2)}
+.fi-text{background:var(--primary);border:1px solid var(--border);border-radius:9px;padding:12px 13px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;width:100%;outline:none;transition:border-color 0.2s;margin-bottom:10px}
+.fi-text:focus{border-color:var(--sec2)}
+
+/* Buttons */
+.btn-save{width:100%;padding:14px;background:var(--sec1);color:var(--sec3);border:none;border-radius:11px;font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:1.5px;cursor:pointer;transition:all 0.15s;margin-top:4px}
+.btn-save:active{transform:scale(0.97);background:var(--sec2)}
+.btn-save:disabled{opacity:0.3;cursor:not-allowed;transform:none}
+.btn1{flex:1;padding:11px;background:var(--sec1);border:none;color:var(--sec3);border-radius:9px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer;margin-top:8px;transition:all 0.15s}
+.btn1:disabled{opacity:0.3;cursor:not-allowed}
+.btn2{flex:1;padding:11px;background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:9px;font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;margin-top:8px}
+
+/* Pills */
+.pill{padding:6px 13px;border-radius:20px;font-family:'DM Sans',sans-serif;font-size:12px;cursor:pointer;transition:all 0.15s;border:1px solid var(--border);background:var(--surface);color:var(--muted);white-space:nowrap}
+.pill.on{background:var(--sec1);border-color:var(--sec1);color:var(--sec3);font-weight:700}
+.pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+
+/* History */
+.hist-entry{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.hist-top{display:flex;justify-content:space-between;align-items:flex-start}
+.h-ex{font-size:13px;font-weight:600;color:var(--text);display:flex;align-items:center;gap:6px}
+.h-dt{font-size:11px;color:var(--muted);margin-top:3px}
+.h-series{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.h-chip{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:4px 9px;font-size:11px;color:var(--muted)}
+.h-chip span{color:var(--sec3);font-weight:700}
+.del-btn{background:transparent;border:none;color:var(--danger);font-size:15px;cursor:pointer;padding:4px 7px;opacity:0.4;flex-shrink:0}
+
+/* Charts */
+.chart-wrap{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px;cursor:pointer}
+.ch-hd{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
+.ch-name{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:1px;color:var(--text);line-height:1}
+.ch-max{font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--sec3);line-height:1;text-align:right}
+.ch-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;text-align:right}
+.ch-sel{background:var(--primary);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;padding:8px 10px;outline:none;cursor:pointer;margin-bottom:12px;width:100%}
+
+/* Stats */
+.stats-row{display:flex;gap:8px;margin-bottom:16px}
+.stat-card{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:14px;text-align:center;position:relative;overflow:hidden}
+.stat-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--sec1)}
+.sv{font-family:'Bebas Neue',sans-serif;font-size:30px;color:var(--sec3);line-height:1}
+.sl{font-size:10px;color:var(--muted);margin-top:4px;text-transform:uppercase;letter-spacing:0.5px}
+
+/* Add wrap */
+.add-wrap{background:var(--surface);border:1px dashed var(--border);border-radius:14px;padding:16px;margin-bottom:14px;animation:sd 0.2s ease}
+
+/* Color picker */
+.color-pick{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0 14px}
+.cp{width:28px;height:28px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:all 0.15s}
+.cp.sel{border-color:var(--sec3);transform:scale(1.15)}
+.color-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;display:inline-block}
+
+/* Plan cards */
+.plan-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:12px;transition:all 0.2s}
+.plan-card:hover{border-color:var(--sec1)}
+.plan-top{display:flex;justify-content:space-between;align-items:flex-start}
+.plan-name{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1px;color:var(--sec3);line-height:1}
+.plan-count{font-size:11px;color:var(--muted);margin-top:4px}
+.plan-exlist{margin-top:10px;display:flex;flex-wrap:wrap;gap:5px}
+.plan-chip{border:1px solid;border-radius:20px;padding:3px 10px;font-size:11px;background:transparent}
+.plan-actions{display:flex;gap:6px;align-items:center;flex-shrink:0}
+.plan-start{padding:8px 18px;background:var(--sec1);color:var(--sec3);border:none;border-radius:9px;font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:1px;cursor:pointer;transition:all 0.15s}
+.plan-start:active{background:var(--sec2)}
+
+/* Create plan */
+.create-wrap{background:var(--surface);border:1px dashed var(--border);border-radius:14px;padding:16px;margin-bottom:14px;animation:sd 0.2s ease}
+.ex-sel-card{background:var(--surface2);border:1px solid var(--border);border-radius:11px;padding:10px 13px;margin-bottom:8px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:all 0.15s}
+.ex-sel-card.picked{border-color:var(--sec2);background:var(--primary)}
+.check{width:20px;height:20px;border-radius:6px;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px;color:#000;font-weight:800}
+.check.on{background:var(--sec3);border-color:var(--sec3)}
+
+/* Session */
+.session-hdr{background:linear-gradient(135deg,var(--primary),var(--surface));border:1px solid var(--sec2);border-radius:14px;padding:16px;margin-bottom:14px}
+.session-title{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:1px;color:var(--sec3)}
+.session-prog{font-size:12px;color:var(--muted);margin-top:3px}
+.prog-bar{margin-top:10px;height:3px;background:var(--border);border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;background:var(--sec3);border-radius:3px;transition:width 0.4s}
+.sess-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:10px;cursor:pointer;transition:all 0.2s}
+.sess-card.done{border-color:var(--primary);background:var(--primary);opacity:0.6;cursor:default}
+.done-badge{display:inline-block;background:var(--sec1);color:var(--sec3);font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;margin-left:8px;vertical-align:middle;letter-spacing:0.5px}
+.end-btn{width:100%;padding:13px;background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:11px;font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:1px;cursor:pointer;margin-top:4px;transition:all 0.2s}
+.end-btn:hover{border-color:var(--danger);color:var(--danger)}
+
+/* Library */
+.lib-section{margin-bottom:22px}
+.lib-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.lib-name{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:1px;color:var(--text)}
+.lib-row{display:flex;justify-content:space-between;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:11px 13px;margin-bottom:7px}
+
+/* Misc */
+.fab{position:fixed;bottom:26px;right:20px;width:54px;height:54px;background:var(--sec1);color:var(--sec3);border:none;border-radius:17px;font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 28px rgba(75,86,148,0.5);z-index:200;transition:all 0.2s}
+.fab:active{transform:scale(0.92)}
+.toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--sec3);color:var(--primary);padding:9px 20px;border-radius:28px;font-size:13px;font-weight:700;opacity:0;transition:all 0.3s;z-index:300;white-space:nowrap;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.empty{text-align:center;padding:40px 16px;color:var(--muted);font-size:14px;line-height:1.8}
+.emo{font-size:36px;margin-bottom:12px;display:block}
+.no-ch{text-align:center;padding:24px;color:var(--muted);font-size:12px}
+.divider{height:1px;background:var(--border);margin:12px 0}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="header">
+    <div class="header-top">
+      <div>
+        <div class="logo">IRON LOG</div>
+        <div class="logo-sub">Fitness Tracker</div>
+      </div>
+      <div class="date-txt" id="dateDisplay"></div>
+    </div>
+    <div class="nav" id="mainNav"></div>
+  </div>
+  <div class="content" id="mainContent"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const CAT_COLORS=["#4B5694","#7288AE","#EAE0CF","#a0b4d0","#6b7cc4","#c4b89a","#8fa8c4","#5c6eb0","#d4c8b0","#7a9bb8"];
+
+// State
+let S={
+  tab:"plans",
+  categories:[],exercises:[],logs:[],plans:[],
+  activeSession:null,sessionDoneIds:[],sessionSelEx:null,
+  filterCat:"vse",selEx:null,
+  showCreatePlan:false,cpName:"",cpPicked:[],cpFilter:"vse",
+  libView:"list",catName:"",catColor:"#4B5694",exName:"",exCatId:"",
+  chartEx:null,
+};
+
+// Storage
+function lsGet(k,fb){try{const v=localStorage.getItem(k);return v?JSON.parse(v):fb;}catch{return fb;}}
+function lsSave(){
+  try{
+    localStorage.setItem("il3_cats",JSON.stringify(S.categories));
+    localStorage.setItem("il3_exs",JSON.stringify(S.exercises));
+    localStorage.setItem("il3_logs",JSON.stringify(S.logs));
+    localStorage.setItem("il3_plans",JSON.stringify(S.plans));
+  }catch{}
+}
+function lsLoad(){
+  S.categories=lsGet("il3_cats",[]);
+  S.exercises=lsGet("il3_exs",[]);
+  S.logs=lsGet("il3_logs",[]);
+  S.plans=lsGet("il3_plans",[]);
+}
+
+// Helpers
+function gc(id){return(S.categories.find(c=>c.id===id)||{}).color||"#7288AE";}
+function gn(id){return(S.categories.find(c=>c.id===id)||{}).name||"";}
+function getLastLog(id){return S.logs.find(l=>l.exerciseId===id);}
+function getMaxW(log){return log?Math.max(...(log.series||[]).map(s=>s.weight)):0;}
+function getChartData(id){
+  const bd={};
+  S.logs.filter(l=>l.exerciseId===id).sort((a,b)=>new Date(a.date)-new Date(b.date))
+    .forEach(l=>{const d=l.date.slice(0,10),mw=getMaxW(l);if(!bd[d]||mw>bd[d])bd[d]=mw;});
+  return Object.entries(bd).map(([date,w])=>({date,weight:parseFloat(w)}));
+}
+function showToast(msg){
+  const t=document.getElementById("toast");
+  t.textContent=msg;t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"),2200);
+}
+function set(patch){Object.assign(S,patch);render();}
+
+// SVG Charts
+function miniChart(data){
+  if(!data||data.length<2)return"";
+  const W=300,H=50,vals=data.map(d=>d.weight),mn=Math.min(...vals)*0.95,mx=Math.max(...vals)*1.05;
+  const pts=data.map((d,i)=>{const x=(i/(data.length-1))*W,y=H-((d.weight-mn)/(mx-mn||1))*H;return x+","+y;});
+  const last=pts[pts.length-1].split(",");
+  return`<svg style="width:100%;overflow:visible;margin-top:8px" viewBox="0 0 ${W} ${H}" height="${H}">
+    <defs><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7288AE" stop-opacity="0.2"/><stop offset="100%" stop-color="#7288AE" stop-opacity="0"/></linearGradient></defs>
+    <polygon points="0,${H} ${pts.join(" ")} ${W},${H}" fill="url(#mg)"/>
+    <polyline points="${pts.join(" ")}" fill="none" stroke="#7288AE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="${last[0]}" cy="${last[1]}" r="4" fill="#EAE0CF"/>
+  </svg>`;
+}
+function bigChart(data){
+  if(!data||data.length===0)return'<div class="no-ch">Zatim zadna data</div>';
+  if(data.length===1)return`<svg style="width:100%" viewBox="0 0 300 70" height="70"><circle cx="150" cy="30" r="5" fill="#EAE0CF"/><text x="150" y="58" text-anchor="middle" fill="#7288AE" font-size="12">${data[0].weight} kg</text></svg>`;
+  const W=300,H=85,P=8,vals=data.map(d=>d.weight),mn=Math.min(...vals),mx=Math.max(...vals),rng=mx-mn||1;
+  const pts=data.map((d,i)=>({x:P+(i/(data.length-1))*(W-P*2),y:P+(1-(d.weight-mn)/rng)*(H-P*2-18),date:d.date,weight:d.weight}));
+  const poly=pts.map(p=>p.x+","+p.y).join(" ");
+  const dots=pts.map((p)=>{const dt=new Date(p.date).toLocaleDateString("cs",{day:"numeric",month:"numeric"});return`<circle cx="${p.x}" cy="${p.y}" r="4" fill="#EAE0CF"/><text x="${p.x}" y="${H-4}" text-anchor="middle" fill="#7288AE" font-size="8">${dt}</text>`;}).join("");
+  return`<svg style="width:100%;overflow:visible" viewBox="0 0 ${W} ${H}" height="${H}">
+    <defs><linearGradient id="bg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7288AE" stop-opacity="0.2"/><stop offset="100%" stop-color="#7288AE" stop-opacity="0"/></linearGradient></defs>
+    <polygon points="${pts[0].x},${H-18} ${poly} ${pts[pts.length-1].x},${H-18}" fill="url(#bg2)"/>
+    <polyline points="${poly}" fill="none" stroke="#7288AE" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    ${dots}
+  </svg>`;
+}
+
+// Series form HTML
+let seriesWeights=["","",""];let seriesNum=3;let seriesReps="10";
+function seriesFormHtml(exName,btnLabel,onSaveCall,onCancelCall){
+  const rows=Array.from({length:seriesNum},(_,i)=>`
+    <div class="series-row">
+      <div class="serie-num">${i+1}</div>
+      <input type="number" class="fi" placeholder="${i>0&&seriesWeights[i-1]?seriesWeights[i-1]:"0"}"
+        value="${seriesWeights[i]||""}" oninput="seriesWeights[${i}]=this.value" inputmode="decimal">
+    </div>`).join("");
+  return`<div class="log-form">
+    <div class="form-ttl">${exName}</div>
+    <span class="fl">POCET SERII</span>
+    <div class="series-controls">
+      <button class="sc-btn" onclick="changeSeries(-1)">− Serie</button>
+      <div class="sc-count">${seriesNum}</div>
+      <button class="sc-btn" onclick="changeSeries(1)">+ Serie</button>
+    </div>
+    <span class="fl">OPAKOVANI</span>
+    <input type="number" class="fi" value="${seriesReps}" oninput="seriesReps=this.value" inputmode="numeric" style="margin-bottom:14px">
+    <span class="fl">VAHA PER SERIE (kg)</span>
+    ${rows}
+    <div style="display:flex;gap:8px;margin-top:12px">
+      ${onCancelCall?`<button class="btn2" onclick="${onCancelCall}">Zrusit</button>`:""}
+      <button class="btn-save" style="flex:2;margin-top:0" onclick="${onSaveCall}"
+        ${!seriesWeights.slice(0,seriesNum).some(w=>w)?"disabled":""}>${btnLabel}</button>
+    </div>
+  </div>`;
+}
+function changeSeries(d){
+  const c=Math.max(1,Math.min(10,seriesNum+d));
+  seriesNum=c;
+  while(seriesWeights.length<c)seriesWeights.push(seriesWeights.length>0?seriesWeights[seriesWeights.length-1]:"");
+  seriesWeights=seriesWeights.slice(0,c);
+  render();
+}
+function getSeriesData(){
+  return seriesWeights.slice(0,seriesNum).map((w,i)=>({serie:i+1,weight:parseFloat(w)||0,reps:parseInt(seriesReps)||0}));
+}
+
+// RENDER
+function render(){
+  const nav=document.getElementById("mainNav");
+  const content=document.getElementById("mainContent");
+  const tabs=[["plans","Treninky"],["log","Logovat"],["library","Knihovna"],["progress","Progres"],["history","Historie"]];
+  nav.innerHTML=tabs.map(([t,l])=>`<button class="nav-btn${S.tab===t?" active":""}" onclick="set({tab:'${t}'})">${l}</button>`).join("");
+
+  if(S.activeSession){renderSession(content);return;}
+  if(S.tab==="plans")renderPlans(content);
+  else if(S.tab==="log")renderLog(content);
+  else if(S.tab==="library")renderLibrary(content);
+  else if(S.tab==="progress")renderProgress(content);
+  else if(S.tab==="history")renderHistory(content);
+}
+
+// PLANS
+function renderPlans(el){
+  let h="";
+  if(S.showCreatePlan){
+    const filtered=S.cpFilter==="vse"?S.exercises:S.exercises.filter(e=>e.categoryId===S.cpFilter);
+    const catPills=`<button class="pill${S.cpFilter==="vse"?" on":""}" onclick="set({cpFilter:'vse'})">Vse</button>`
+      +S.categories.map(c=>`<button class="pill${S.cpFilter===c.id?" on":""}" style="${S.cpFilter===c.id?"background:"+c.color+";border-color:"+c.color+";color:#111844":""}" onclick="set({cpFilter:'${c.id}'})">${c.name}</button>`).join("");
+    const exCards=filtered.map(ex=>{
+      const p=S.cpPicked.includes(ex.id);
+      return`<div class="ex-sel-card${p?" picked":""}" onclick="togglePick(${ex.id})">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span class="color-dot" style="background:${gc(ex.categoryId)}"></span>
+          <div><div style="font-size:13px;font-weight:600;color:var(--text)">${ex.name}</div><div style="font-size:11px;color:var(--muted)">${gn(ex.categoryId)}</div></div>
+        </div>
+        <div class="check${p?" on":""}">${p?"v":""}</div>
+      </div>`;
+    }).join("")||'<div style="text-align:center;padding:20px;color:var(--muted);font-size:13px">Zadne cviky v teto kategorii</div>';
+    h=`<div class="create-wrap">
+      <div class="sec">NOVY TRENINK</div>
+      <span class="fl">NAZEV</span>
+      <input class="fi-text" placeholder="napr. Push den, Zada+Biceps..." value="${S.cpName}" oninput="S.cpName=this.value">
+      <span class="fl">FILTROVAT CVIKY</span>
+      <div class="pills">${catPills}</div>
+      <div style="max-height:260px;overflow-y:auto;margin-bottom:10px">${exCards}</div>
+      ${S.cpPicked.length?`<div style="font-size:12px;color:var(--sec3);margin-bottom:10px">${S.cpPicked.length} cviku vybrano</div>`:""}
+      <div style="display:flex;gap:8px">
+        <button class="btn2" onclick="set({showCreatePlan:false,cpName:'',cpPicked:[],cpFilter:'vse'})">Zrusit</button>
+        <button class="btn1" onclick="savePlan()" ${!S.cpName||!S.cpPicked.length?"disabled":""}>Ulozit plan</button>
+      </div>
+    </div>`;
+  } else {
+    h=`<button class="btn-save" style="margin-bottom:16px" onclick="set({showCreatePlan:true})">+ VYTVORIT TRENINK</button>`;
+  }
+  if(!S.plans.length&&!S.showCreatePlan)h+=`<div class="empty"><span class="emo">💪</span>Zatim zadny plan.<br>Vytvor si prvni trenink!</div>`;
+  S.plans.forEach(plan=>{
+    const exs=plan.exerciseIds.map(id=>S.exercises.find(e=>e.id===id)).filter(Boolean);
+    const chips=exs.map(ex=>`<span class="plan-chip" style="color:${gc(ex.categoryId)};border-color:${gc(ex.categoryId)}">${ex.name}</span>`).join("");
+    h+=`<div class="plan-card">
+      <div class="plan-top">
+        <div><div class="plan-name">${plan.name}</div><div class="plan-count">${exs.length} cviku</div></div>
+        <div class="plan-actions">
+          <button class="plan-start" onclick="startSession(${plan.id})">ZACIT</button>
+          <button class="del-btn" onclick="deletePlan(${plan.id})">✕</button>
+        </div>
+      </div>
+      <div class="plan-exlist">${chips}</div>
+    </div>`;
+  });
+  el.innerHTML=h;
+}
+function togglePick(id){S.cpPicked=S.cpPicked.includes(id)?S.cpPicked.filter(x=>x!==id):[...S.cpPicked,id];render();}
+function savePlan(){if(!S.cpName||!S.cpPicked.length)return;S.plans.push({id:Date.now(),name:S.cpName,exerciseIds:[...S.cpPicked]});S.showCreatePlan=false;S.cpName="";S.cpPicked=[];S.cpFilter="vse";lsSave();showToast("Plan ulozen!");render();}
+function deletePlan(id){S.plans=S.plans.filter(p=>p.id!==id);lsSave();render();}
+function startSession(id){const p=S.plans.find(x=>x.id===id);S.activeSession=p;S.sessionDoneIds=[];S.sessionSelEx=null;seriesWeights=["","",""];seriesNum=3;seriesReps="10";render();}
+
+// SESSION
+function renderSession(el){
+  const plan=S.activeSession;
+  const exs=plan.exerciseIds.map(id=>S.exercises.find(e=>e.id===id)).filter(Boolean);
+  const pct=exs.length?S.sessionDoneIds.length/exs.length*100:0;
+  let h=`<div class="session-hdr">
+    <div class="session-title">${plan.name}</div>
+    <div class="session-prog">${S.sessionDoneIds.length} / ${exs.length} cviku hotovo</div>
+    <div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div>
+  </div>`;
+  if(S.sessionSelEx){
+    const ex=S.exercises.find(e=>e.id===S.sessionSelEx);
+    h+=seriesFormHtml(ex?ex.name:"","ULOZIT + HOTOVO","sessionSave()","cancelSessionEx()");
+  }
+  exs.forEach(ex=>{
+    const done=S.sessionDoneIds.includes(ex.id),last=getLastLog(ex.id),active=S.sessionSelEx===ex.id;
+    h+=`<div class="sess-card${done?" done":""}" onclick="${done?"":"pickSessionEx("+ex.id+")"}">
+      <div style="font-weight:600;font-size:14px;color:${done?"var(--muted)":"var(--text)"};text-decoration:${done?"line-through":"none"}">
+        <span class="color-dot" style="background:${gc(ex.categoryId)};margin-right:6px;vertical-align:middle"></span>
+        ${ex.name}${done?'<span class="done-badge">HOTOVO</span>':""}
+      </div>
+      ${!done&&last?`<div style="font-size:12px;color:var(--muted);margin-top:5px">Naposledy: <span style="color:var(--sec3);font-weight:600">${getMaxW(last)} kg max</span> · ${(last.series||[]).length} serie</div>`:""}
+      ${!done&&!last?'<div style="font-size:12px;color:var(--muted);margin-top:5px">Prvni zaznam</div>':""}
+    </div>`;
+  });
+  h+=`<button class="end-btn" onclick="endSession()">UKONCIT TRENINK</button>`;
+  el.innerHTML=h;
+}
+function pickSessionEx(id){S.sessionSelEx=S.sessionSelEx===id?null:id;seriesWeights=["","",""];seriesNum=3;seriesReps="10";render();}
+function cancelSessionEx(){S.sessionSelEx=null;render();}
+function sessionSave(){
+  if(!S.sessionSelEx)return;
+  const series=getSeriesData();
+  S.logs.unshift({id:Date.now(),exerciseId:S.sessionSelEx,series,date:new Date().toISOString()});
+  S.sessionDoneIds.push(S.sessionSelEx);S.sessionSelEx=null;
+  seriesWeights=["","",""];seriesNum=3;seriesReps="10";
+  lsSave();showToast("Ulozeno!");render();
+}
+function endSession(){S.activeSession=null;S.tab="plans";showToast("Trenink dokoncen!");render();}
+
+// LOG
+function renderLog(el){
+  let h="";
+  if(S.selEx){
+    const ex=S.exercises.find(e=>e.id===S.selEx);
+    h+=seriesFormHtml(ex?ex.name:"","ULOZIT","logSave()","set({selEx:null})");
+  }
+  if(!S.exercises.length){h+=`<div class="empty"><span class="emo">📋</span>Jdi do Knihovny<br>a vytvor kategorie a cviky.</div>`;el.innerHTML=h;return;}
+  const catPills=`<button class="pill${S.filterCat==="vse"?" on":""}" onclick="set({filterCat:'vse',selEx:null})">Vse</button>`
+    +S.categories.map(c=>`<button class="pill${S.filterCat===c.id?" on":""}" style="${S.filterCat===c.id?"background:"+c.color+";border-color:"+c.color+";color:#111844":""}" onclick="set({filterCat:'${c.id}',selEx:null})">${c.name}</button>`).join("");
+  h+=`<div class="pills">${catPills}</div>`;
+  const filtered=S.filterCat==="vse"?S.exercises:S.exercises.filter(e=>e.categoryId===S.filterCat);
+  filtered.forEach(ex=>{
+    const last=getLastLog(ex.id),cd=getChartData(ex.id),lmw=last?getMaxW(last):null;
+    h+=`<div class="card${S.selEx===ex.id?" sel":""}" onclick="pickEx(${ex.id})">
+      <div class="card-row">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="color-dot" style="background:${gc(ex.categoryId)}"></span>
+          <div class="card-name">${ex.name}</div>
+        </div>
+        <div class="card-cat" style="color:${gc(ex.categoryId)}">${gn(ex.categoryId)}</div>
+      </div>
+      ${last?`<div class="card-sub">Naposledy: <span class="hl">${lmw} kg max</span> · ${(last.series||[]).length} serie</div>`:'<div class="card-sub">Zatim zadny zaznam</div>'}
+      ${cd.length>=2?miniChart(cd):""}
+    </div>`;
+  });
+  el.innerHTML=h;
+}
+function pickEx(id){S.selEx=S.selEx===id?null:id;seriesWeights=["","",""];seriesNum=3;seriesReps="10";render();}
+function logSave(){
+  if(!S.selEx)return;
+  const series=getSeriesData();
+  S.logs.unshift({id:Date.now(),exerciseId:S.selEx,series,date:new Date().toISOString()});
+  S.selEx=null;seriesWeights=["","",""];seriesNum=3;seriesReps="10";
+  lsSave();showToast("Ulozeno!");render();
+}
+
+// LIBRARY
+function renderLibrary(el){
+  if(S.libView==="addCat"){
+    const colors=CAT_COLORS.map(c=>`<div class="cp${S.catColor===c?" sel":""}" style="background:${c}" onclick="S.catColor='${c}';render()"></div>`).join("");
+    el.innerHTML=`<div class="add-wrap">
+      <div class="sec">NOVA KATEGORIE</div>
+      <span class="fl">NAZEV</span>
+      <input class="fi-text" placeholder="napr. Prsa, Ramena..." value="${S.catName}" oninput="S.catName=this.value">
+      <span class="fl">BARVA</span>
+      <div class="color-pick">${colors}</div>
+      <div style="display:flex;gap:8px"><button class="btn2" onclick="set({libView:'list'})">Zrusit</button><button class="btn1" onclick="addCat()" ${!S.catName?"disabled":""}>Pridat</button></div>
+    </div>`;return;
+  }
+  if(S.libView==="addEx"){
+    const catPills=S.categories.map(c=>`<button class="pill${S.exCatId===c.id?" on":""}" style="${S.exCatId===c.id?"background:"+c.color+";border-color:"+c.color+";color:#111844":""}" onclick="S.exCatId='${c.id}';render()">${c.name}</button>`).join("");
+    el.innerHTML=`<div class="add-wrap">
+      <div class="sec">NOVY CVIK</div>
+      <span class="fl">NAZEV</span>
+      <input class="fi-text" placeholder="napr. Bench Press, Squat..." value="${S.exName}" oninput="S.exName=this.value">
+      <span class="fl">KATEGORIE</span>
+      ${!S.categories.length?'<div style="color:var(--muted);font-size:13px;margin-bottom:12px">Nejdrive vytvor kategorii</div>':`<div class="pills">${catPills}</div>`}
+      <div style="display:flex;gap:8px"><button class="btn2" onclick="set({libView:'list'})">Zrusit</button><button class="btn1" onclick="addEx()" ${!S.exName||!S.exCatId?"disabled":""}>Pridat</button></div>
+    </div>`;return;
+  }
+  let h=`<div style="display:flex;gap:8px;margin-bottom:16px">
+    <button class="btn1" style="margin-top:0;padding:12px 0" onclick="set({libView:'addCat',catName:''})">+ Kategorie</button>
+    <button class="btn1" style="margin-top:0;padding:12px 0;${!S.categories.length?"background:var(--border);color:var(--muted)":""}" onclick="${S.categories.length?"set({libView:'addEx',exName:'',exCatId:''})":""}" ${!S.categories.length?"disabled":""}>+ Cvik</button>
+  </div>`;
+  if(!S.categories.length)h+=`<div class="empty"><span class="emo">📋</span>Zacni vytvorenim kategorie,<br>pak pridej cviky.</div>`;
+  S.categories.forEach(cat=>{
+    const catExs=S.exercises.filter(e=>e.categoryId===cat.id);
+    const rows=catExs.map(ex=>`<div class="lib-row">
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="color-dot" style="background:${cat.color}"></span>
+        <div style="font-size:13px;font-weight:500;color:var(--text)">${ex.name}</div>
+      </div>
+      <button class="del-btn" onclick="deleteEx(${ex.id})">✕</button>
+    </div>`).join("")||`<div style="font-size:12px;color:var(--muted);padding-left:18px;margin-bottom:8px">Zadne cviky</div>`;
+    h+=`<div class="lib-section">
+      <div class="lib-hdr">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="color-dot" style="background:${cat.color};width:12px;height:12px"></span>
+          <div class="lib-name">${cat.name}</div>
+          <div style="font-size:11px;color:var(--muted)">${catExs.length} cviku</div>
+        </div>
+        <button class="del-btn" onclick="deleteCat('${cat.id}')">✕</button>
+      </div>${rows}
+    </div>`;
+  });
+  el.innerHTML=h;
+}
+function addCat(){if(!S.catName)return;S.categories.push({id:Date.now().toString(),name:S.catName,color:S.catColor});S.libView="list";S.catName="";lsSave();showToast("Kategorie pridana!");render();}
+function addEx(){if(!S.exName||!S.exCatId)return;S.exercises.push({id:Date.now(),name:S.exName,categoryId:S.exCatId});S.libView="list";S.exName="";lsSave();showToast("Cvik pridan!");render();}
+function deleteCat(id){S.categories=S.categories.filter(c=>c.id!==id);S.exercises=S.exercises.filter(e=>e.categoryId!==id);lsSave();render();}
+function deleteEx(id){S.exercises=S.exercises.filter(e=>e.id!==id);lsSave();render();}
+
+// PROGRESS
+function renderProgress(el){
+  const tw=new Set(S.logs.map(l=>l.date.slice(0,10))).size;
+  const ts=S.logs.reduce((a,b)=>a+(b.series||[]).length,0);
+  let h=`<div class="stats-row">
+    <div class="stat-card"><div class="sv">${tw}</div><div class="sl">Treninku</div></div>
+    <div class="stat-card"><div class="sv">${S.logs.length}</div><div class="sl">Zaznamu</div></div>
+    <div class="stat-card"><div class="sv">${ts}</div><div class="sl">Serii</div></div>
+  </div>`;
+  const withData=S.exercises.filter(e=>getChartData(e.id).length>0);
+  if(!withData.length){h+=`<div class="empty"><span class="emo">📈</span>Zatim zadna data.<br>Zacni logovat!</div>`;el.innerHTML=h;return;}
+  if(!S.chartEx||!withData.find(e=>e.id===S.chartEx))S.chartEx=withData[0].id;
+  h+=`<select class="ch-sel" onchange="set({chartEx:parseInt(this.value)})">`+withData.map(e=>`<option value="${e.id}"${S.chartEx===e.id?" selected":""}>${e.name}</option>`).join("")+`</select>`;
+  const mainEx=S.exercises.find(e=>e.id===S.chartEx),mainData=getChartData(S.chartEx);
+  const mxW=mainData.length?Math.max(...mainData.map(d=>d.weight)):0;
+  const diff=mainData.length>=2?mxW-mainData[0].weight:0;
+  h+=`<div class="chart-wrap" style="cursor:default">
+    <div class="ch-hd">
+      <div><div class="ch-name">${mainEx?mainEx.name:""}</div><div style="font-size:12px;color:var(--muted);margin-top:3px">${mainData.length} zaznamu${diff>0?` <span style="color:var(--sec3)">+${diff.toFixed(1)} kg</span>`:""}${diff<0?` <span style="color:var(--danger)">${diff.toFixed(1)} kg</span>`:""}</div></div>
+      <div><div class="ch-max">${mxW} kg</div><div class="ch-lbl">Maximum</div></div>
+    </div>${bigChart(mainData)}</div>`;
+  withData.filter(e=>getChartData(e.id).length>=2&&e.id!==S.chartEx).forEach(ex=>{
+    const d=getChartData(ex.id),mW=Math.max(...d.map(x=>x.weight));
+    h+=`<div class="chart-wrap" onclick="set({chartEx:${ex.id}})">
+      <div class="ch-hd"><div><div class="ch-name">${ex.name}</div><div style="font-size:12px;color:var(--muted);margin-top:3px">${d.length} zaznamu</div></div><div><div class="ch-max">${mW} kg</div><div class="ch-lbl">Maximum</div></div></div>
+      ${miniChart(d)}</div>`;
+  });
+  el.innerHTML=h;
+}
+
+// HISTORY
+function renderHistory(el){
+  let h=`<div class="sec">VSECHNY ZAZNAMY</div>`;
+  if(!S.logs.length){h+=`<div class="empty"><span class="emo">🏋️</span>Zadne zaznamy.</div>`;el.innerHTML=h;return;}
+  S.logs.forEach(log=>{
+    const ex=S.exercises.find(e=>e.id===log.exerciseId);
+    const dt=new Date(log.date).toLocaleDateString("cs",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+    const chips=(log.series||[]).map((s,i)=>`<div class="h-chip">${s.serie||i+1}. <span>${s.weight} kg</span> × ${s.reps}</div>`).join("");
+    h+=`<div class="hist-entry">
+      <div class="hist-top">
+        <div>
+          <div class="h-ex">${ex?`<span class="color-dot" style="background:${gc(ex.categoryId)}"></span>`:""}${ex?ex.name:"Smazany cvik"}</div>
+          <div class="h-dt">${dt}</div>
+        </div>
+        <button class="del-btn" onclick="deleteLog(${log.id})">✕</button>
+      </div>
+      <div class="h-series">${chips}</div>
+    </div>`;
+  });
+  el.innerHTML=h;
+}
+function deleteLog(id){S.logs=S.logs.filter(l=>l.id!==id);lsSave();render();}
+
+// INIT
+document.getElementById("dateDisplay").innerHTML=new Date().toLocaleDateString("cs",{weekday:"long",day:"numeric",month:"long"});
+lsLoad();
+render();
+</script>
+</body>
+</html>
